@@ -1,0 +1,100 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "minecraft-bot"
+version = "0.1.0"
+description = "Telegram-бот по Minecraft на Python 3.12 и aiogram 3"
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3.15.0,<4.0.0",
+    "pydantic-settings>=2.6.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.9.0",
+    "pyright>=1.1.390",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/minecraft_bot"]
+
+# =====================================================================
+# RUFF (Линтер и форматтер)
+# =====================================================================
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "F",     # pyflakes (синтаксис и неиспользуемые сущности)
+    "I",     # isort (сортировка импортов)
+    "UP",    # pyupgrade (современный синтаксис Python 3.12)
+    "B",     # flake8-bugbear (частые баги и плохие паттерны)
+    "SIM",   # flake8-simplify (упрощение логики)
+    "ASYNC", # flake8-async (блокирующие вызовы в async-коде)
+    "S",     # flake8-bandit (базовая безопасность)
+    "PT",    # flake8-pytest-style (аккуратные тесты pytest)
+    "RUF",   # встроенные правила Ruff
+]
+ignore = [
+    "RUF001", # кириллические символы в строках
+    "RUF002", # кириллические символы в docstrings
+    "RUF003", # кириллические символы в комментариях
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "S101", # assert в тестах — норма
+    "S105", # тестовые фиктивные токены/строки
+    "S106",
+]
+".agents/hooks/**/*.py" = [
+    "S101",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["minecraft_bot"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+# =====================================================================
+# PYRIGHT (Статическая проверка типов)
+# =====================================================================
+[tool.pyright]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "standard"
+include = ["src", "tests", ".agents/hooks"]
+exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "**/__pycache__",
+]
+reportMissingImports = true
+reportUnusedImport = true
+reportUnusedVariable = true
+reportDuplicateImport = true
+
+# =====================================================================
+# PYTEST (Тестирование)
+# =====================================================================
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers --strict-config"
