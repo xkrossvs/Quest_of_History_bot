@@ -24,6 +24,10 @@ coverage.xml
 .env.*
 !.env.example
 
+# Local database files
+data/
+*.db
+
 # IDE / OS
 .vscode/
 .idea/
